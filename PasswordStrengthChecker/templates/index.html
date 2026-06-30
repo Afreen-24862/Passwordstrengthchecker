@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Password Strength Checker</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #0f1117;
+        color: #e6e6e6;
+        display: flex;
+        justify-content: center;
+        padding: 40px 16px;
+    }
+    .card {
+        background: #1a1d27;
+        border-radius: 12px;
+        padding: 32px;
+        width: 100%;
+        max-width: 480px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    h1 {
+        font-size: 1.4rem;
+        margin-bottom: 4px;
+    }
+    p.subtitle {
+        color: #9aa0ac;
+        margin-top: 0;
+        font-size: 0.9rem;
+    }
+    input[type="password"] {
+        width: 100%;
+        padding: 12px;
+        margin: 16px 0;
+        border-radius: 8px;
+        border: 1px solid #2e3340;
+        background: #11131a;
+        color: #fff;
+        font-size: 1rem;
+        box-sizing: border-box;
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: none;
+        background: #4f7cff;
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+    button:hover { background: #3d63d6; }
+    .bar-bg {
+        width: 100%;
+        height: 10px;
+        border-radius: 6px;
+        background: #2e3340;
+        overflow: hidden;
+        margin: 8px 0 4px;
+    }
+    .bar-fill {
+        height: 100%;
+        border-radius: 6px;
+    }
+    .label {
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-top: 16px;
+    }
+    ul { padding-left: 18px; }
+    li { margin-bottom: 4px; font-size: 0.92rem; color: #c7cbd4; }
+    .error { color: #ff6b6b; margin-top: 12px; }
+    .section-title {
+        margin-top: 18px;
+        margin-bottom: 4px;
+        font-weight: 600;
+        color: #9aa0ac;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>Password Strength Checker</h1>
+    <p class="subtitle">Your password is never stored or sent anywhere except this local check.</p>
+
+    <form method="POST">
+        <input type="password" name="password" placeholder="Enter a password" autocomplete="new-password" required>
+        <button type="submit">Check Strength</button>
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if report %}
+        <div class="label" style="color: {{ {
+            'Very Weak': '#ff6b6b',
+            'Weak': '#ffb86b',
+            'Moderate': '#6bc7ff',
+            'Strong': '#6bff95',
+            'Very Strong': '#c46bff'
+        }[report.label] }};">
+            {{ report.label }} ({{ report.score }}/100)
+        </div>
+        <div class="bar-bg">
+            <div class="bar-fill" style="width: {{ report.score }}%; background: {{ {
+                'Very Weak': '#ff6b6b',
+                'Weak': '#ffb86b',
+                'Moderate': '#6bc7ff',
+                'Strong': '#6bff95',
+                'Very Strong': '#c46bff'
+            }[report.label] }};"></div>
+        </div>
+        <p style="font-size:0.85rem;color:#9aa0ac;">Estimated entropy: {{ "%.2f"|format(report.entropy_bits) }} bits</p>
+
+        <div class="section-title">Why this score</div>
+        <ul>
+            {% for reason in report.reasons %}
+                <li>{{ reason }}</li>
+            {% endfor %}
+        </ul>
+
+        <div class="section-title">Suggestions</div>
+        <ul>
+            {% for suggestion in report.suggestions %}
+                <li>{{ suggestion }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+</body>
+</html>
